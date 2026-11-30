@@ -24,3 +24,8 @@ variable "vpc_cidr" {
   type        = string
   default     = "10.0.0.0/16"
 }
+variable "github_repo" {
+  description = "The only GitHub repo allowed to deploy (owner/name)"
+  type        = string
+  default     = "harshala117/aws-vuln-autofix-pipeline"
+}
