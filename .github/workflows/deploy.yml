@@ -1,0 +1,127 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {} # adds a "Run workflow" button for manual re-runs
+
+permissions:
+  id-token: write # lets each job ask GitHub for an OIDC token
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false # never cancel a deploy halfway
+
+env:
+  IMAGE: ${{ vars.ECR_REGISTRY }}/vuln-demo:${{ github.sha }}
+
+jobs:
+  # ---------- 1. Build once, push to ECR ----------
+  build-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Get AWS credentials (OIDC, no stored keys)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Log in to ECR
+        run: aws ecr get-login-password | docker login --username AWS --password-stdin "${{ vars.ECR_REGISTRY }}"
+
+      - name: Build and push (tag = commit SHA)
+        run: |
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+
+  # ---------- 2. Deploy to staging ----------
+  deploy-staging:
+    needs: build-push
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Get AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Download the current task definition
+        run: aws ecs describe-task-definition --task-definition vuln-demo-staging --query taskDefinition > td.json
+
+      - name: Put the new image and version into it
+        id: render
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: td.json
+          container-name: app
+          image: ${{ env.IMAGE }}
+          environment-variables: |
+            APP_VERSION=${{ github.sha }}
+
+      - name: Deploy and wait until stable
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.render.outputs.task-definition }}
+          service: vuln-demo-staging
+          cluster: vuln-demo-cluster
+          wait-for-service-stability: true
+
+      - name: Check the load balancer sees a healthy container
+        run: |
+          TG_ARN=$(aws elbv2 describe-target-groups --names vuln-demo-staging --query "TargetGroups[0].TargetGroupArn" --output text)
+          aws elbv2 describe-target-health --target-group-arn "$TG_ARN" --query "TargetHealthDescriptions[].[Target.Id,TargetHealth.State]" --output table
+          HEALTHY=$(aws elbv2 describe-target-health --target-group-arn "$TG_ARN" --query "length(TargetHealthDescriptions[?TargetHealth.State=='healthy'])")
+          UNHEALTHY=$(aws elbv2 describe-target-health --target-group-arn "$TG_ARN" --query "length(TargetHealthDescriptions[?TargetHealth.State=='unhealthy'])")
+          echo "healthy=$HEALTHY unhealthy=$UNHEALTHY"
+          if [ "$HEALTHY" -lt 1 ] || [ "$UNHEALTHY" -gt 0 ]; then
+            echo "Target group is not healthy"; exit 1
+          fi
+
+  # ---------- 3. Deploy to production (waits for your approval) ----------
+  deploy-prod:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production # pauses here until you click Approve
+    steps:
+      - name: Get AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Download the current task definition
+        run: aws ecs describe-task-definition --task-definition vuln-demo-prod --query taskDefinition > td.json
+
+      - name: Put the same image and version into it
+        id: render
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: td.json
+          container-name: app
+          image: ${{ env.IMAGE }}
+          environment-variables: |
+            APP_VERSION=${{ github.sha }}
+
+      - name: Deploy and wait until stable
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.render.outputs.task-definition }}
+          service: vuln-demo-prod
+          cluster: vuln-demo-cluster
+          wait-for-service-stability: true
+
+      - name: Check the load balancer sees a healthy container
+        run: |
+          TG_ARN=$(aws elbv2 describe-target-groups --names vuln-demo-prod --query "TargetGroups[0].TargetGroupArn" --output text)
+          aws elbv2 describe-target-health --target-group-arn "$TG_ARN" --query "TargetHealthDescriptions[].[Target.Id,TargetHealth.State]" --output table
+          HEALTHY=$(aws elbv2 describe-target-health --target-group-arn "$TG_ARN" --query "length(TargetHealthDescriptions[?TargetHealth.State=='healthy'])")
+          UNHEALTHY=$(aws elbv2 describe-target-health --target-group-arn "$TG_ARN" --query "length(TargetHealthDescriptions[?TargetHealth.State=='unhealthy'])")
+          echo "healthy=$HEALTHY unhealthy=$UNHEALTHY"
+          if [ "$HEALTHY" -lt 1 ] || [ "$UNHEALTHY" -gt 0 ]; then
+            echo "Target group is not healthy"; exit 1
+          fi
