@@ -1,0 +1,131 @@
+﻿{
+    "findingArn": "arn:aws:inspector2:us-east-1:123456789012:finding/0158bd48bb3b4b5abfb4001d8fcfbd87",
+    "awsAccountId": "123456789012",
+    "type": "PACKAGE_VULNERABILITY",
+    "description": "IO::Compress versions before 2.220 for Perl can execute arbitrary code in File::GlobMapper via an attacker-controlled output glob.\n\n_parseOutputGlob() wraps the caller-supplied output glob string in double quotes and stores it in the parser state; _getFiles() then runs the stored expression through eval STRING. A literal double quote in the output glob closes the dquote wrapper, and the characters that follow are evaluated as Perl.\n\nArbitrary Perl in the output glob executes at the calling process's privilege.",
+    "title": "CVE-2026-48962 - perl",
+    "remediation": {
+        "recommendation": {
+            "text": "None Provided"
+        }
+    },
+    "severity": "HIGH",
+    "firstObservedAt": "2026-11-30T17:22:37.553000-06:00",
+    "lastObservedAt": "2026-11-30T17:22:37.553000-06:00",
+    "updatedAt": "2026-11-30T17:22:37.553000-06:00",
+    "status": "ACTIVE",
+    "resources": [
+        {
+            "type": "AWS_ECR_CONTAINER_IMAGE",
+            "id": "arn:aws:ecr:us-east-1:123456789012:repository/vuln-demo/sha256:6f75d9cf2abf1c6f3d4acbb7a4149cf59c92c8c8b43965f6ffb16b162d8ff622",
+            "partition": "aws",
+            "region": "us-east-1",
+            "tags": {},
+            "details": {
+                "awsEcrContainerImage": {
+                    "repositoryName": "vuln-demo",
+                    "imageTags": [],
+                    "pushedAt": "2026-11-30T15:53:28.858000-06:00",
+                    "architecture": "amd64",
+                    "imageHash": "sha256:6f75d9cf2abf1c6f3d4acbb7a4149cf59c92c8c8b43965f6ffb16b162d8ff622",
+                    "registry": "123456789012",
+                    "platform": "DEBIAN_12"
+                },
+                "image": {
+                    "repositoryName": "vuln-demo",
+                    "registry": "123456789012",
+                    "imageTags": [],
+                    "imageDigest": "sha256:6f75d9cf2abf1c6f3d4acbb7a4149cf59c92c8c8b43965f6ffb16b162d8ff622",
+                    "pushedAt": "2026-11-30T15:53:28.858000-06:00",
+                    "architecture": "amd64",
+                    "platform": "DEBIAN_12"
+                }
+            },
+            "provider": "AWS",
+            "providerAccountId": "123456789012"
+        }
+    ],
+    "inspectorScore": 7.8,
+    "inspectorScoreDetails": {
+        "adjustedCvss": {
+            "scoreSource": "NVD",
+            "cvssSource": "NVD",
+            "version": "3.1",
+            "score": 7.8,
+            "scoringVector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+            "adjustments": []
+        }
+    },
+    "packageVulnerabilityDetails": {
+        "vulnerabilityId": "CVE-2026-48962",
+        "vulnerablePackages": [
+            {
+                "name": "perl",
+                "version": "5.36.0",
+                "sourceLayerHash": "sha256:c712a964ca50d99da5600617f9fe7fa8f05b07cca9e0a50f7e8c875fbf304e35",
+                "epoch": 0,
+                "release": "7",
+                "arch": "AMD64",
+                "packageManager": "OS",
+                "fixedInVersion": "0:5.36.0-7+deb12u4",
+                "remediation": "Update affected packages to fixed version (or newer).",
+                "runtimeReachability": "UNKNOWN",
+                "purl": "pkg:deb/debian/perl@5.36.0-7?arch=amd64&distro=bookworm&epoch=0"
+            }
+        ],
+        "source": "NVD",
+        "cvss": [
+            {
+                "baseScore": 7.8,
+                "scoringVector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+                "version": "3.1",
+                "source": "NVD"
+            }
+        ],
+        "relatedVulnerabilities": [],
+        "sourceUrl": "https://nvd.nist.gov/vuln/detail/CVE-2026-48962",
+        "vendorSeverity": "high",
+        "vendorCreatedAt": "2026-05-26T13:09:32-05:00",
+        "vendorUpdatedAt": "2026-11-10T07:19:18-06:00",
+        "referenceUrls": [
+            "https://access.redhat.com/errata/RHSA-2026:29182",
+            "https://access.redhat.com/errata/RHSA-2026:30085",
+            "https://access.redhat.com/errata/RHSA-2026:30086",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-48962",
+            "https://bugzilla.redhat.com/show_bug.cgi?id=2481767",
+            "https://security.access.redhat.com/data/csaf/v2/vex/2026/cve-2026-48962.json",
+            "https://access.redhat.com/errata/RHSA-2026:30860",
+            "https://access.redhat.com/errata/RHSA-2026:30851",
+            "https://access.redhat.com/errata/RHSA-2026:29210",
+            "https://access.redhat.com/errata/RHSA-2026:30115",
+            "https://access.redhat.com/errata/RHSA-2026:30843",
+            "https://github.com/pmqs/IO-Compress/commit/f2db247bf90d4cc7ee2710be384946081f3b4610.patch",
+            "https://access.redhat.com/security/cve/CVE-2026-48962",
+            "https://access.redhat.com/errata/RHSA-2026:30858",
+            "https://access.redhat.com/errata/RHSA-2026:30859",
+            "https://access.redhat.com/errata/RHSA-2026:29867",
+            "https://metacpan.org/release/PMQS/IO-Compress-2.220/changes",
+            "https://access.redhat.com/errata/RHSA-2026:29941",
+            "https://access.redhat.com/errata/RHSA-2026:50262",
+            "https://cert-portal.siemens.com/productcert/html/ssa-457936.html",
+            "https://lists.security.metacpan.org/cve-announce/msg/40434385/",
+            "https://cve.org/CVERecord?id=CVE-2026-48962",
+            "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-1825.html",
+            "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1138854",
+            "https://www.cve.org/CVERecord?id=CVE-2026-48962",
+            "https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1138055",
+            "https://ubuntu.com/security/notices/USN-8684-1",
+            "https://www.suse.com/security/cve/CVE-2026-48962.html",
+            "https://explore.alas.aws.amazon.com/cve/json/v1/CVE-2026-48962.json",
+            "https://people.canonical.com/~ubuntu-security/cve/2026/CVE-2026-48962.html",
+            "https://alas.aws.amazon.com/AL2/ALAS2-2026-3355.html",
+            "https://explore.alas.aws.amazon.com/CVE-2026-48962.html",
+            "https://security-tracker.debian.org/tracker/CVE-2026-48962"
+        ]
+    },
+    "fixAvailable": "YES",
+    "exploitAvailable": "YES",
+    "epss": {
+        "score": 0.00495
+    }
+}
