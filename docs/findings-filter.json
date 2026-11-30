@@ -1,0 +1,8 @@
+{
+  "ecrImageRepositoryName": [{ "comparison": "EQUALS", "value": "vuln-demo" }],
+  "findingStatus": [{ "comparison": "EQUALS", "value": "ACTIVE" }],
+  "severity": [
+    { "comparison": "EQUALS", "value": "HIGH" },
+    { "comparison": "EQUALS", "value": "CRITICAL" }
+  ]
+}
