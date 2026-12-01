@@ -30,8 +30,8 @@ variable "github_repo" {
   default     = "harshala117@71021730/aws-vuln-autofix-pipeline@1477297333"
 }
 
-variable "github_repository" {
-  description = "GitHub repo as owner/name, for API calls (the autofix dispatch Lambda)"
+variable "github_repo_api" {
+  description = "GitHub repo for API calls (owner/name)"
   type        = string
   default     = "harshala117/aws-vuln-autofix-pipeline"
 }
