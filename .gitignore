@@ -5,8 +5,10 @@
 *.tfvars
 crash.log
 infra/build/
+infra/.build/
 
 # Python
 .venv/
 __pycache__/
 .pytest_cache/
+

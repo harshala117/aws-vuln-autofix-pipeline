@@ -1,0 +1,11 @@
+{
+  "source": "aws.inspector2",
+  "detail-type": "Inspector2 Finding",
+  "detail": {
+    "severity": "HIGH",
+    "status": "ACTIVE",
+    "fixAvailable": "YES",
+    "title": "TEST - manual Lambda invoke",
+    "resources": [{ "type": "AWS_ECR_CONTAINER_IMAGE" }]
+  }
+}
