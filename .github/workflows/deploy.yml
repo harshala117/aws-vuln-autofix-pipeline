@@ -35,7 +35,7 @@ jobs:
 
       - name: Build and push (tag = commit SHA)
         run: |
-          docker build -t "$IMAGE" .
+          docker build --provenance=false -t "$IMAGE" .
           docker push "$IMAGE"
 
   # ---------- 2. Deploy to staging ----------
