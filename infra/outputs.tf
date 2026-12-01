@@ -13,3 +13,6 @@ output "staging_url" {
 output "cluster_name" {
   value = aws_ecs_cluster.main.name
 }
+output "github_deploy_role_arn" {
+  value = aws_iam_role.github_deploy.arn
+}
