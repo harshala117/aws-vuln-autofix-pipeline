@@ -25,7 +25,7 @@ variable "vpc_cidr" {
   default     = "10.0.0.0/16"
 }
 variable "github_repo" {
-  description = "The only GitHub repo allowed to deploy (owner/name)"
+  description = "GitHub repo as it appears in the OIDC subject: owner@ownerId/repo@repoId"
   type        = string
-  default     = "harshala117/aws-vuln-autofix-pipeline"
+  default     = "harshala117@71021730/aws-vuln-autofix-pipeline@1477297333"
 }
