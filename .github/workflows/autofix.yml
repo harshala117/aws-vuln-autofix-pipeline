@@ -1,0 +1,56 @@
+@'
+name: Autofix
+
+on:
+  repository_dispatch:
+    types: [inspector-finding] # sent by the Lambda in Part 2
+  workflow_dispatch: {} # "Run workflow" button for testing
+
+concurrency:
+  group: autofix
+  cancel-in-progress: false # Inspector sends a burst of events: run one at a time
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  autofix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install script dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Get AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Find fixable findings and update the base image
+        id: fix
+        env:
+          SUMMARY_PATH: ${{ runner.temp }}/fix-summary.md
+        run: python scripts/autofix.py
+
+      - name: Open or update the fix PR
+        if: steps.fix.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.AUTOFIX_TOKEN }} # your token, so CI runs on the PR
+          branch: autofix/inspector # one fixed branch = one PR, never duplicates
+          add-paths: Dockerfile # commit only the Dockerfile
+          commit-message: "fix: update base image to patch Inspector findings"
+          title: "fix: patch HIGH/CRITICAL vulnerabilities in the base image"
+          body-path: ${{ runner.temp }}/fix-summary.md
+          labels: autofix
+          delete-branch: true
+          # '@ | Set-Content -Encoding ascii .github\workflows\autofix.yml

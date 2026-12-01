@@ -2,4 +2,4 @@
 .git/
 infra/
 **/__pycache__/
-**/.pytest_cache/
+**/.pytest_cache/n 
